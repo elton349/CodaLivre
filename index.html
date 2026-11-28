@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Estudo Livre</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono&family=Space+Grotesk:wght@700&display=swap">
 <style>
 /* layout: lista de aulas à esquerda; aula, editor e resultado à direita (empilha no celular) */
 :root{--bg:#f4f7f8;--card:#fff;--fg:#172126;--soft:#556870;--line:#d6e0e3;--accent:#0b6e75;--on:#fff;--ok:#1d7a3e;--bad:#b3362c;
@@ -28,6 +29,15 @@ button.main{background:var(--accent);color:var(--on);border-color:var(--accent);
 pre,textarea,code{font-family:var(--mono);font-size:.88rem}
 pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto;margin:0}
 .task{background:var(--card);border:2px solid var(--accent);border-radius:8px;padding:12px}
+#tabs{display:grid;grid-template-columns:1fr 1fr 1fr 1.8fr;gap:8px;margin-top:14px}
+#tabs button{padding:14px 8px;font-weight:700;font-size:1.05rem;min-width:0}
+#tabs button small{display:block;font-weight:400;font-size:.8rem}
+#tabs button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+#guide{grid-column:1/-1;max-width:820px;width:100%;margin:auto;min-width:0;display:flex;flex-direction:column;gap:16px}
+#guide section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:10px}
+#guide h3{margin:0}#guide p{white-space:pre-line}#guide pre{background:#1e1e1e;color:#d4d4d4;border:0}
+#guide ol{columns:2;margin:0}#guide ol button{border:0;background:none;color:var(--accent);padding:2px;text-align:left}
+@media (max-width:760px){#tabs{grid-template-columns:1fr 1fr 1fr}#tabs button:last-child{grid-column:1/-1}#tabs button{font-size:.95rem}#guide ol{columns:1}}
 .ide{background:#1e1e1e;color:#d4d4d4;border-radius:8px;overflow:hidden;border:1px solid #333}
 .tab{background:#252526}.tab label{display:inline-block;background:#1e1e1e;border-top:2px solid #007acc;padding:5px 16px;font:13px var(--sans)}
 .body{display:flex;height:340px}
@@ -46,15 +56,46 @@ pre{background:var(--card);border:1px solid var(--line);border-radius:8px;paddin
 iframe{width:100%;height:230px;background:#fff;border:1px solid var(--line);border-radius:8px}
 p{margin:0}.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
 @media (max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}nav{max-height:210px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:0 8px 8px}}
+/* acabamento visual */
+body{background:radial-gradient(900px 340px at 50% -80px,color-mix(in srgb,var(--accent) 16%,transparent),transparent) var(--bg)}
+.wrap{max-width:1180px;grid-template-columns:260px minmax(0,1fr);align-items:start}
+.hero{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:linear-gradient(120deg,#102a43,#0b6e75);color:#fff;border-radius:16px;padding:20px 22px;box-shadow:0 10px 28px #0b3a4533}
+.hero h1{font:700 1.9rem/1.2 "Space Grotesk",var(--sans)}.hero p{color:#cfe9ec}
+.logo{font:700 1.2rem var(--mono);background:#ffffff1f;border:1px solid #ffffff40;border-radius:12px;padding:10px 12px}
+.prog{margin-left:auto;width:min(260px,100%);font-size:.88rem}
+.prog progress{display:block;appearance:none;border:0;height:10px;margin-top:6px;border-radius:9px;overflow:hidden;background:#ffffff2e}
+.prog progress::-webkit-progress-bar{background:#ffffff2e}.prog progress::-webkit-progress-value{background:#7ee2c0}.prog progress::-moz-progress-bar{background:#7ee2c0}
+#tabs button{--area:var(--accent);--tinta:var(--on);border-radius:12px;border-top:5px solid var(--area);box-shadow:0 3px 10px #0000000f;transition:transform .15s}
+#tabs button:hover{transform:translateY(-2px)}
+#tabs button:nth-child(1){--area:#c2461d;--tinta:#fff}#tabs button:nth-child(2){--area:#2563c9;--tinta:#fff}#tabs button:nth-child(3){--area:#e5b80b;--tinta:#1f1a00}
+#tabs button[aria-pressed=true]{background:var(--area);color:var(--tinta);border-color:var(--area)}
+nav{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:2px 10px 12px}
+nav button{padding:8px 10px;border-radius:8px}nav button:hover:not([aria-current=true]){background:color-mix(in srgb,var(--accent) 12%,transparent)}
+#step{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
+h2{font-family:"Space Grotesk",var(--sans);font-size:1.6rem}
+main{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 6px 20px #0000000d}
+main>pre{background:var(--bg)}
+.task{background:color-mix(in srgb,var(--accent) 10%,var(--card));border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:10px;padding:14px}
+button{border-radius:8px}button:hover:not(:disabled){border-color:var(--accent)}button:disabled{opacity:.45;cursor:default}
+.ide{border-radius:12px;box-shadow:0 8px 22px #0003}
+#msg:not(:empty),#hint{border-radius:10px;padding:10px 14px;border:1px solid}
+#msg.ok{background:color-mix(in srgb,var(--ok) 12%,transparent)}#msg.bad{background:color-mix(in srgb,var(--bad) 10%,transparent)}
+#hint{border-style:dashed;border-color:var(--accent)}
+#guide section{border-radius:14px;box-shadow:0 4px 14px #0000000d;scroll-margin-top:12px}
+#guide pre{border-radius:10px}
+@media (max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}main{padding:14px}.prog{margin-left:0;width:100%}.hero h1{font-size:1.5rem}}
+@media (prefers-reduced-motion:reduce){#tabs button{transition:none}}
 </style>
 <style>body{margin:0}[hidden]{display:none!important}</style>
 </head>
 <body>
 <div class="wrap">
-<header><h1>Estudo Livre</h1><p>HTML, CSS e JavaScript sem energia. <span id="count"></span></p><progress id="bar" value="0"></progress></header>
+<header><div class="hero"><div class="logo" aria-hidden="true">&lt;/&gt;</div><div><h1>Estudo Livre</h1><p>HTML, CSS e JavaScript sem energia.</p></div><div class="prog"><span id="count"></span><progress id="bar" value="0" aria-label="Progresso"></progress></div></div>
+<div id="tabs" role="group" aria-label="Áreas do site"></div></header>
+<article id="guide" hidden></article>
 <nav id="menu" aria-label="Aulas"></nav>
 <main>
-<h2 id="title"></h2><p id="text"></p><pre id="example"></pre>
+<div><p id="step"></p><h2 id="title"></h2></div><p id="text"></p><pre id="example"></pre>
 <p class="task" id="task"></p>
 <div class="ide">
 <div class="tab"><label for="code" id="file">index.html</label></div>
@@ -274,33 +315,154 @@ return {set(v,m){mode=m;ta.value=v;ta.scrollTop=ta.scrollLeft=0;close();refresh(
 })();
 </script>
 <script>
+const GUIA=[
+["Planeje o site","Antes do código, responda: para quem é o site? O que a pessoa precisa encontrar? Quais partes ele vai ter? Faça um rascunho no papel. Exemplo para um site pessoal: topo com seu nome e menu, uma parte sobre você, seus projetos e um rodapé com contato.",""],
+["Prepare as ferramentas","Em um computador, instale o VS Code (code.visualstudio.com), que é gratuito. Tenha também um navegador. No VS Code, a extensão Live Server abre o site e atualiza a página quando você salva.",""],
+["Crie a pasta e os arquivos","Crie uma pasta chamada meu-site. No VS Code, use Arquivo > Abrir Pasta e crie os arquivos abaixo. Coloque as imagens na pasta img. Use nomes sem espaços nem acentos, de preferência em minúsculas.","meu-site/\n  index.html\n  style.css\n  script.js\n  img/"],
+["Monte a estrutura com HTML","Copie este começo no index.html e troque os textos pelos seus. O index.html é a página inicial. Salve com Ctrl + S e abra com o Live Server (botão direito no arquivo > Open with Live Server) ou com dois cliques no arquivo.",`<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meu site</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Meu nome</h1>
+    <nav>
+      <a href="#sobre">Sobre</a>
+      <a href="#projetos">Projetos</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="sobre">
+      <h2>Sobre mim</h2>
+      <p>Escreva quem você é.</p>
+    </section>
+    <section id="projetos">
+      <h2>Projetos</h2>
+      <button id="mostrar">Mostrar projetos</button>
+      <ul id="lista" hidden>
+        <li>Meu primeiro site</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>Feito por mim</p>
+  </footer>
+  <script src="script.js"><\/script>
+</body>
+</html>`],
+["Dê o visual com CSS","Coloque no style.css. Depois mude cores e espaços e observe o que acontece. Escolha poucas cores, deixe bom contraste entre texto e fundo e dê espaço entre as partes.",`body {
+  margin: 0 auto;
+  max-width: 800px;
+  padding: 16px;
+  font-family: sans-serif;
+  line-height: 1.6;
+  color: #222;
+  background: #fff;
+}
+
+nav {
+  display: flex;
+  gap: 16px;
+}
+
+section {
+  margin-block: 32px;
+}`],
+["Adicione ações com JavaScript","Coloque no script.js. Ao clicar no botão, a lista aparece ou some. Um site simples funciona sem JavaScript, então use quando precisar de alguma ação.",`const botao = document.querySelector("#mostrar");
+const lista = document.querySelector("#lista");
+
+botao.addEventListener("click", () => {
+  lista.hidden = !lista.hidden;
+});`],
+["Adapte para o celular","A tag viewport do passo 4 já prepara a página. Faça as imagens caberem na tela e use media query para ajustar o que ficar apertado. Cole no final do style.css.",`img {
+  max-width: 100%;
+  height: auto;
+}
+
+@media (max-width: 600px) {
+  nav {
+    flex-direction: column;
+  }
+}`],
+["Teste tudo","Confira antes de publicar:\n• Os links e botões funcionam?\n• As imagens aparecem e têm alt?\n• Fica bom em tela estreita? No navegador, aperte F12 e use o modo de dispositivo.\n• Há erros na aba Console?\n• Os textos estão sem erros?",""],
+["Publique de graça no GitHub Pages","1. Crie uma conta no github.com.\n2. Crie um repositório público.\n3. Envie os arquivos e pastas do site, com o index.html na raiz (Add file > Upload files) e confirme com Commit changes.\n4. Abra Settings > Pages.\n5. Em Source, escolha Deploy from a branch, selecione main e a pasta / (root), e salve.\n6. Espere alguns minutos e abra o endereço mostrado.\nNunca coloque senhas ou dados privados no repositório.","https://seu-usuario.github.io/nome-do-repositorio/"],
+["Continue melhorando","Para atualizar, envie os arquivos alterados ao mesmo repositório. Um domínio próprio (como meusite.com.br) é opcional e normalmente é pago. O endereço do GitHub Pages já serve para começar. Sites com login ou banco de dados precisam de outras ferramentas além do GitHub Pages.",""]];
+</script>
+<script>
 const $=id=>document.getElementById(id);
 const load=()=>{try{return JSON.parse(localStorage.getItem("estudo-livre"))||{}}catch{return {}}};
 const saved=load(); saved.done??={}; saved.code??={};
 const save=()=>{try{localStorage.setItem("estudo-livre",JSON.stringify(saved))}catch{}};
 let cur=Math.min(saved.cur||0,AULAS.length-1), run=0;
 
+const ZERO="Criando seu site", AREAS=["HTML","CSS","JavaScript",ZERO];
+let inGuide=!!saved.guide;
+function show(guide){
+  inGuide=guide; saved.guide=guide; save();
+  $("guide").hidden=!guide; $("menu").hidden=guide; document.querySelector("main").hidden=guide;
+  tabs();
+}
+function tabs(){
+  const box=$("tabs"); box.textContent="";
+  AREAS.forEach(m=>{
+    const list=AULAS.filter(a=>a.m===m), b=document.createElement("button"), info=document.createElement("small");
+    const guia=m===ZERO;
+    b.textContent=guia?"Criar um site do zero":m;
+    info.textContent=guia?`Guia em ${GUIA.length} passos`:`${list.filter(a=>saved.done[a.t]).length} de ${list.length} aulas`;
+    b.append(info);
+    b.setAttribute("aria-pressed",guia?inGuide||AULAS[cur].m===m:!inGuide&&AULAS[cur].m===m);
+    b.onclick=()=>{
+      if(guia){show(true);return}
+      const first=AULAS.findIndex(a=>a.m===m&&!saved.done[a.t]);
+      open(!inGuide&&AULAS[cur].m===m?cur:first>=0?first:AULAS.findIndex(a=>a.m===m));
+    };
+    box.append(b);
+  });
+}
+function guide(){
+  const el=(tag,text,parent)=>{const e=document.createElement(tag);if(text)e.textContent=text;parent.append(e);return e};
+  const g=$("guide");
+  el("h2","Como criar um site do zero",g);
+  el("p","Siga os passos na ordem. Dá para ler tudo sem fazer as aulas.",g);
+  const index=el("ol","",g);
+  GUIA.forEach(([t,x,c],i)=>{
+    const s=document.createElement("section");
+    el("h3",`${i+1}. ${t}`,s); el("p",x,s); if(c)el("pre",c,s);
+    el("button",t,el("li","",index)).onclick=()=>s.scrollIntoView();
+    g.append(s);
+  });
+  el("button","Praticar com exercícios",g).onclick=()=>{open(AULAS.findIndex(a=>a.m===ZERO));$("tabs").scrollIntoView()};
+}
 function menu(){
-  const nav=$("menu"); nav.textContent=""; let mod="";
+  const nav=$("menu"); nav.textContent="";
+  const mod=AULAS[cur].m, h=document.createElement("h3");h.textContent=mod===ZERO?"Exercícios do guia":"Aulas de "+mod;nav.append(h);
   AULAS.forEach((a,i)=>{
-    if(a.m!==mod){mod=a.m;const h=document.createElement("h3");h.textContent=mod;nav.append(h)}
+    if(a.m!==mod)return;
     const b=document.createElement("button");
     b.textContent=(saved.done[a.t]?"✓ ":"")+a.t; b.setAttribute("aria-current",i===cur);
     b.onclick=()=>open(i); nav.append(b);
   });
+  tabs();
   const n=AULAS.filter(a=>saved.done[a.t]).length;
-  $("count").textContent=`${n} de ${AULAS.length} aulas concluídas.`;
+  $("count").textContent=`${n} de ${AULAS.length} aulas concluídas`;
   $("bar").max=AULAS.length; $("bar").value=n;
 }
 function open(i){
   cur=i; saved.cur=i; save(); run++;
   const a=AULAS[i];
-  $("title").textContent=a.t; $("text").textContent=a.x; $("example").textContent=a.e;
+  const area=AULAS.filter(x=>x.m===a.m); $("step").textContent=`Aula ${area.indexOf(a)+1} de ${area.length}`; $("title").textContent=a.t; $("text").textContent=a.x; $("example").textContent=a.e;
   $("task").textContent="Exercício: "+a.q; $("hint").textContent="Dica: "+a.h; $("hint").hidden=true;
   Editor.set(saved.code[a.t]??a.s,a.type==="js"?"js":"html"); $("file").textContent=a.type==="js"?"script.js":"index.html"; $("msg").textContent="";
   $("view").hidden=a.type==="js"; $("console").hidden=a.type!=="js"; $("console").textContent="";
   $("view").srcdoc="";
-  $("prev").disabled=i===0; $("next").disabled=i===AULAS.length-1;
+  $("prev").disabled=AULAS[i-1]?.m!==a.m; $("next").disabled=AULAS[i+1]?.m!==a.m;
+  show(false);
   menu();
 }
 // JavaScript puro roda isolado num Worker, com limite de tempo para laços infinitos
@@ -357,7 +519,8 @@ $("reset").onclick=()=>{delete saved.code[AULAS[cur].t];save();open(cur)};
 $("prev").onclick=()=>open(cur-1);
 $("next").onclick=()=>open(cur+1);
 $("code").addEventListener("input",e=>{saved.code[AULAS[cur].t]=e.target.value;save()});
-open(cur);
+guide();
+const start=inGuide; open(cur); if(start)show(true);
 </script>
 </body>
 </html>

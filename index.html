@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudo Livre</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* layout: lista de aulas à esquerda; aula, editor e resultado à direita (empilha no celular) */
+:root{--bg:#f4f7f8;--card:#fff;--fg:#172126;--soft:#556870;--line:#d6e0e3;--accent:#0b6e75;--on:#fff;--ok:#1d7a3e;--bad:#b3362c;
+--sans:Inter,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10171a;--card:#172125;--fg:#e5eef0;--soft:#9db1b8;--line:#2b3a40;--accent:#4cc2c9;--on:#082427;--ok:#62cf86;--bad:#ff8d82;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#10171a;--card:#172125;--fg:#e5eef0;--soft:#9db1b8;--line:#2b3a40;--accent:#4cc2c9;--on:#082427;--ok:#62cf86;--bad:#ff8d82;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 var(--sans);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px}
+.wrap{max-width:1080px;margin:auto;display:grid;grid-template-columns:250px minmax(0,1fr);gap:24px}
+header{grid-column:1/-1}
+h1{margin:0;font-size:1.5rem}h2{margin:0;font-size:1.35rem}
+header p{margin:0;color:var(--soft)}
+progress{width:100%;height:8px;accent-color:var(--accent)}
+nav h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);margin:14px 0 4px}
+nav button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--fg);padding:5px 8px;border-radius:6px;font-size:.92rem}
+nav button[aria-current=true]{background:var(--accent);color:var(--on)}
+main{display:flex;flex-direction:column;gap:14px;min-width:0}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;padding:7px 14px}
+button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+button.main{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:600}
+pre,textarea,code{font-family:var(--mono);font-size:.88rem}
+pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto;margin:0}
+.task{background:var(--card);border:2px solid var(--accent);border-radius:8px;padding:12px}
+.ide{background:#1e1e1e;color:#d4d4d4;border-radius:8px;overflow:hidden;border:1px solid #333}
+.tab{background:#252526}.tab label{display:inline-block;background:#1e1e1e;border-top:2px solid #007acc;padding:5px 16px;font:13px var(--sans)}
+.body{display:flex;height:340px}
+.gut{width:44px;flex:none;overflow:hidden;color:#858585;text-align:right}
+#area{position:relative;flex:1;min-width:0;overflow:hidden}
+.ide pre,.ide textarea{margin:0;border:0;border-radius:0;background:transparent;font:14px/21px var(--mono);padding:8px 10px;white-space:pre;tab-size:2;letter-spacing:0;font-variant-ligatures:none}
+#hl{position:absolute;top:0;left:0;min-width:100%;overflow:visible;pointer-events:none}
+.ide textarea{position:absolute;inset:0;width:100%;height:100%;resize:none;overflow:auto;color:transparent;caret-color:#fff}
+.ide textarea::selection{background:#264f7899;color:transparent}
+.ide textarea:focus-visible{outline:1px solid #007acc;outline-offset:-1px}
+.c{color:#6a9955}.s{color:#ce9178}.t{color:#569cd6}.k{color:#c586c0}.a{color:#9cdcfe}.n{color:#b5cea8}.f{color:#dcdcaa}
+#sug{position:absolute;z-index:5;min-width:180px;max-width:100%;max-height:176px;overflow:auto;background:#252526;border:1px solid #454545;box-shadow:0 4px 12px #0008;font:13px/21px var(--mono)}
+#sug div{padding:0 10px;cursor:pointer;white-space:nowrap}#sug [aria-selected=true]{background:#04395e;color:#fff}
+.status{background:#007acc;color:#fff;font:12px var(--sans);padding:3px 10px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+iframe{width:100%;height:230px;background:#fff;border:1px solid var(--line);border-radius:8px}
+p{margin:0}.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+@media (max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}nav{max-height:210px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:0 8px 8px}}
+</style>
+<style>body{margin:0}[hidden]{display:none!important}</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>Estudo Livre</h1><p>HTML, CSS e JavaScript sem energia. <span id="count"></span></p><progress id="bar" value="0"></progress></header>
+<nav id="menu" aria-label="Aulas"></nav>
+<main>
+<h2 id="title"></h2><p id="text"></p><pre id="example"></pre>
+<p class="task" id="task"></p>
+<div class="ide">
+<div class="tab"><label for="code" id="file">index.html</label></div>
+<div class="body"><div class="gut" aria-hidden="true"><pre id="gutter"></pre></div>
+<div id="area"><pre id="hl" aria-hidden="true"></pre><textarea id="code" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea><div id="sug" role="listbox" hidden></div></div></div>
+<div class="status">Tab ou Enter aceita a sugestão · Esc fecha · Ctrl+Espaço mostra · Ctrl+Enter verifica</div>
+</div>
+<div class="row"><button class="main" id="check">Verificar</button><button id="run">Só executar</button><button id="hintBtn">Dica</button><button id="reset">Recomeçar</button></div>
+<p id="msg" role="status"></p><p id="hint" hidden></p>
+<p><b id="outLabel">Resultado</b></p>
+<iframe id="view" title="Resultado" sandbox="allow-same-origin"></iframe>
+<pre id="console" hidden></pre>
+<div class="row"><button id="prev">Anterior</button><button id="next">Próxima aula</button></div>
+</main>
+</div>
+<script>
+// Cada aula: m=módulo, t=título, x=explicação, e=exemplo, q=exercício, h=dica, s=código inicial
+// type: "web" (HTML/CSS), "js" (console) ou "dom" (JavaScript na página); ok = correção
+const q=(d,s)=>d.querySelector(s), all=(d,s)=>[...d.querySelectorAll(s)];
+const txt=(d,s)=>(q(d,s)?.textContent||"").trim();
+const css=(d,s,p)=>q(d,s)?d.defaultView.getComputedStyle(q(d,s))[p]:"";
+const page=(style,body)=>`<style>\n${style}\n</style>\n\n${body}`;
+const AULAS=[
+{m:"HTML",t:"Primeiros elementos",type:"web",x:"HTML monta a estrutura da página usando tags. A maioria abre e fecha. h1 é o título principal e p é um parágrafo.",e:"<h2>Subtítulo</h2>\n<p>Um texto qualquer.</p>",q:"Crie um título principal (h1) e um parágrafo, os dois com texto.",h:"A tag de fechamento tem uma barra antes do nome.",s:"",ok:d=>txt(d,"h1")&&txt(d,"p")},
+{m:"HTML",t:"Links e imagens",type:"web",x:"A tag a cria links: o endereço vai no atributo href. A tag img mostra imagens: src é o caminho e alt descreve a imagem. img não tem fechamento.",e:'<a href="https://exemplo.com">Visitar</a>\n<img src="foto.jpg" alt="Meu cachorro">',q:"Crie um link para https://www.freecodecamp.org e uma imagem com src gato.jpg e uma descrição no alt. (A imagem não vai aparecer, porque o arquivo não existe aqui.)",h:"São duas tags diferentes. Confira os atributos href, src e alt.",s:"",ok:d=>all(d,"a").some(a=>(a.getAttribute("href")||"").includes("freecodecamp.org")&&a.textContent.trim())&&q(d,'img[src="gato.jpg"]')?.alt.trim()},
+{m:"HTML",t:"Listas",type:"web",x:"ul é uma lista com marcadores e ol é uma lista numerada. Cada item fica em um li, dentro da lista.",e:"<ol>\n  <li>Acordar</li>\n  <li>Estudar</li>\n</ol>",q:"Faça uma lista com marcadores com pelo menos 3 coisas que você quer aprender.",h:"Use a lista sem números e coloque os três itens dentro dela.",s:"",ok:d=>all(d,"ul > li").filter(l=>l.textContent.trim()).length>=3},
+{m:"HTML",t:"Estrutura semântica",type:"web",x:"header, nav, main, section e footer dizem o papel de cada parte da página. Isso ajuda leitores de tela, buscadores e quem lê o código.",e:"<section>\n  <h2>Sobre</h2>\n  <p>Texto</p>\n</section>",q:"Monte uma página com header (com um h1 dentro), main e footer, todos com conteúdo.",h:"São três blocos, um depois do outro. O h1 fica dentro do primeiro.",s:"",ok:d=>txt(d,"header h1")&&txt(d,"main")&&txt(d,"footer")},
+{m:"HTML",t:"Formulários",type:"web",x:"form agrupa campos. label dá nome a um campo e se liga a ele quando o for é igual ao id do input. O type muda o tipo do campo.",e:'<label for="idade">Idade</label>\n<input id="idade" type="number">',q:"Crie um formulário com um campo de e-mail (com label ligado a ele) e um botão.",h:"O type do campo é email. Compare o for com o id.",s:"",ok:d=>{const i=q(d,'form input[type=email]');return i&&i.id&&all(d,"label").some(l=>l.htmlFor===i.id&&l.textContent.trim())&&txt(d,"form button")}},
+{m:"HTML",t:"A página completa",type:"web",x:"Um arquivo HTML de verdade começa com <!DOCTYPE html> e tem head (informações) e body (o que aparece). No head vão o charset, o viewport (para celular) e o title.",e:'<!DOCTYPE html>\n<html lang="pt-BR">\n<head>\n  ...\n</head>\n<body>\n  ...\n</body>\n</html>',q:"Escreva uma página completa com title, meta viewport e um h1 no body.",h:'O meta tem name="viewport" e content="width=device-width, initial-scale=1".',s:"",ok:(d,c)=>/<!doctype html>/i.test(c)&&/<head[\s>]/i.test(c)&&/<body[\s>]/i.test(c)&&d.title.trim()&&q(d,'meta[name=viewport]')&&txt(d,"body h1")},
+
+{m:"CSS",t:"Cores e fontes",type:"web",x:"CSS cuida do visual. Você escolhe um elemento (seletor) e define propriedades dentro de chaves.",e:"p {\n  color: gray;\n  font-size: 18px;\n}",q:"Deixe o h1 azul (blue) e com 40px de tamanho.",h:"Escreva uma regra para h1 dentro de style, com duas propriedades.",s:page("","<h1>Meu título</h1>"),ok:d=>css(d,"h1","color")==="rgb(0, 0, 255)"&&css(d,"h1","fontSize")==="40px"},
+{m:"CSS",t:"Classes",type:"web",x:'Com class="nome" no HTML e .nome no CSS você estiliza só os elementos que quiser.',e:".aviso {\n  font-weight: bold;\n}",q:"Dê a classe destaque só ao segundo parágrafo e deixe o fundo dele amarelo (yellow).",h:"São duas partes: um atributo no HTML e um seletor que começa com ponto.",s:page("","<p>Primeiro</p>\n<p>Segundo</p>"),ok:d=>{const p=all(d,"p");return p[1]?.classList.contains("destaque")&&!p[0].classList.contains("destaque")&&css(d,".destaque","backgroundColor")==="rgb(255, 255, 0)"}},
+{m:"CSS",t:"Modelo de caixa",type:"web",x:"Todo elemento é uma caixa: conteúdo, padding (espaço interno), border (borda) e margin (espaço externo).",e:".card {\n  margin: 10px;\n  border-radius: 8px;\n}",q:"Dê à classe caixa: 20px de padding, borda sólida de 2px e 30px de margin.",h:"A borda é escrita com espessura, estilo e cor na mesma linha.",s:page("",'<div class="caixa">Conteúdo</div>'),ok:d=>css(d,".caixa","paddingTop")==="20px"&&css(d,".caixa","paddingLeft")==="20px"&&css(d,".caixa","borderTopWidth")==="2px"&&css(d,".caixa","borderTopStyle")==="solid"&&css(d,".caixa","marginTop")==="30px"},
+{m:"CSS",t:"Flexbox",type:"web",x:"display: flex coloca os filhos lado a lado. justify-content distribui no eixo principal, align-items alinha no outro eixo e gap separa os itens.",e:".barra {\n  display: flex;\n  align-items: center;\n}",q:"Na classe menu, coloque os itens lado a lado, centralizados na horizontal, com 16px de espaço entre eles.",h:"São três propriedades, todas no elemento pai.",s:page("",'<div class="menu">\n  <div>Início</div>\n  <div>Sobre</div>\n  <div>Contato</div>\n</div>'),ok:d=>css(d,".menu","display")==="flex"&&css(d,".menu","justifyContent")==="center"&&css(d,".menu","columnGap")==="16px"},
+{m:"CSS",t:"Grid",type:"web",x:"CSS Grid organiza em linhas e colunas. grid-template-columns define as colunas. A unidade fr divide o espaço livre.",e:".galeria {\n  display: grid;\n  grid-template-columns: 200px 1fr;\n}",q:"Faça a classe grade ter 3 colunas iguais e 10px de espaço.",h:"Cada coluna vale a mesma fração. Existe também a função repeat().",s:page(".grade div { border: 1px solid; }",'<div class="grade">\n  <div>1</div><div>2</div><div>3</div>\n  <div>4</div><div>5</div><div>6</div>\n</div>'),ok:d=>{const c=css(d,".grade","gridTemplateColumns").split(" ").map(parseFloat);return css(d,".grade","display")==="grid"&&c.length===3&&Math.max(...c)-Math.min(...c)<1&&css(d,".grade","columnGap")==="10px"}},
+{m:"CSS",t:"Site no celular",type:"web",x:"Uma media query aplica regras só em certas larguras de tela. Assim o mesmo site funciona no computador e no celular.",e:"@media (min-width: 900px) {\n  body { font-size: 20px; }\n}",q:"Crie uma media query para telas de até 600px que mude a classe colunas para flex-direction: column.",h:"Troque min-width por max-width. A regra da classe fica dentro das chaves da media query.",s:page(".colunas { display: flex; gap: 10px; }",'<div class="colunas">\n  <div>A</div>\n  <div>B</div>\n</div>'),ok:d=>[...d.styleSheets].some(s=>[...s.cssRules].some(r=>r.media&&/max-width:\s*600px/.test(r.media.mediaText)&&[...r.cssRules].some(i=>i.selectorText===".colunas"&&i.style.flexDirection==="column")))},
+
+{m:"JavaScript",t:"Console e variáveis",type:"js",x:"JavaScript dá comportamento ao site. const cria um valor que não será reatribuído, let um que pode mudar. console.log mostra um valor.",e:'const cidade = "Maceió";\nconsole.log(cidade);',q:"Crie uma variável nome com o texto Ana e mostre ela no console.",h:"Texto vai entre aspas. Mostre a variável, sem aspas no nome dela.",s:"",ok:(o,c)=>o.join("\n")==="Ana"&&/(const|let)\s+nome\b/.test(c)},
+{m:"JavaScript",t:"Contas e textos",type:"js",x:"Use + - * / para contas. Com crases você monta textos e coloca valores usando ${ }.",e:"const x = 4;\nconsole.log(`Dobro: ${x * 2}`);",q:"Com preco = 50 e qtd = 3, mostre exatamente: Total: 150 (calculando o valor).",h:"A conta pode ficar dentro de ${ }.",s:"const preco = 50;\nconst qtd = 3;\n",ok:(o,c)=>o.join("\n")==="Total: 150"&&!c.includes("150")},
+{m:"JavaScript",t:"Condições",type:"js",x:"if executa um bloco quando a condição é verdadeira. else cobre o outro caso. Compare com ===, >, >=, < e <=.",e:'if (hora < 12) {\n  console.log("Bom dia");\n} else {\n  console.log("Olá");\n}',q:"Se nota for 7 ou mais, mostre Aprovado. Senão, mostre Reprovado. A nota já está criada.",h:"\"7 ou mais\" inclui o próprio 7.",s:"const nota = 7;\n",ok:(o,c)=>o.join("\n")==="Aprovado"&&/\bif\b/.test(c)&&/\belse\b/.test(c)},
+{m:"JavaScript",t:"Repetições",type:"js",x:"O for repete um bloco. Ele tem três partes: início, condição para continuar e passo.",e:"for (let i = 10; i > 0; i--) {\n  console.log(i);\n}",q:"Usando for, mostre os números de 1 a 5, um por vez.",h:"Pense: onde começa, até quando continua e quanto aumenta.",s:"",ok:(o,c)=>o.join()==="1,2,3,4,5"&&/\bfor\b/.test(c)},
+{m:"JavaScript",t:"Funções",type:"js",x:"Função é um bloco reutilizável. Ela recebe parâmetros e devolve um resultado com return.",e:"function triplo(n) {\n  return n * 3;\n}",q:"Crie a função somar(a, b) que retorna a soma. Depois mostre somar(2, 3).",h:"Dentro da função use return. O console.log fica fora dela.",s:"",test:"somar(10, 20) === 30",ok:(o,c,t)=>o.join()==="5"&&t},
+{m:"JavaScript",t:"Arrays",type:"js",x:"Array é uma lista de valores. O primeiro índice é 0, length diz o tamanho e push adiciona no fim.",e:'const cores = ["azul", "verde"];\ncores.push("roxo");\nconsole.log(cores[0]);',q:"Some os números da lista e mostre o resultado.",h:"Comece um total em 0 e percorra a lista somando cada item.",s:"const numeros = [4, 8, 15];\n",ok:(o,c)=>o.join()==="27"&&!c.includes("27")},
+{m:"JavaScript",t:"Objetos",type:"js",x:"Objeto agrupa informações com nomes (propriedades). Acesse com ponto.",e:'const carro = { marca: "Fiat", ano: 2020 };\nconsole.log(carro.ano);',q:"Crie o objeto aluno com nome Bia e idade 20. Mostre só o nome dele.",h:"Cada propriedade é nome: valor, separadas por vírgula.",s:"",test:'aluno.nome === "Bia" && aluno.idade === 20',ok:(o,c,t)=>o.join()==="Bia"&&t},
+{m:"JavaScript",t:"Mudando a página",type:"dom",x:"O DOM é a página vista pelo JavaScript. querySelector pega um elemento e textContent muda o texto dele.",e:'const titulo = document.querySelector("h2");\ntitulo.textContent = "Mudou!";',q:"Usando JavaScript, mude o texto do elemento com id saudacao para Olá, mundo!",h:"Para buscar por id, o seletor começa com #. Mantenha o HTML como está.",s:'<p id="saudacao">...</p>\n\n<script>\n\n<\/script>',ok:(d,c)=>txt(d,"#saudacao")==="Olá, mundo!"&&/<p id="saudacao">\.\.\.<\/p>/.test(c)},
+{m:"JavaScript",t:"Eventos",type:"dom",x:'addEventListener executa uma função quando algo acontece, como um clique ("click").',e:'botao.addEventListener("click", () => {\n  console.log("Clicou");\n});',q:"Faça um contador: cada clique no botão aumenta em 1 o número mostrado.",h:"Guarde a contagem numa variável fora da função do clique e depois atualize o texto do span.",s:'<button id="mais">+1</button>\n<span id="valor">0</span>\n\n<script>\n\n<\/script>',ok:d=>{if(txt(d,"#valor")!=="0")return false;q(d,"#mais")?.click();q(d,"#mais")?.click();return txt(d,"#valor")==="2"}},
+
+{m:"Criando seu site",t:"Organizando arquivos",type:"web",x:"Num projeto real você separa: index.html (estrutura), style.css (visual) e script.js (comportamento), além de uma pasta img. No VS Code, crie a pasta do projeto, esses arquivos e abra o index.html no navegador. O CSS entra com link no head e o JavaScript com script no fim do body.",e:"meu-site/\n  index.html\n  style.css\n  script.js\n  img/",q:"Escreva a tag que liga o style.css e a tag que carrega o script.js.",h:'A do CSS usa rel e href. A do JavaScript usa src e precisa de fechamento.',s:"",ok:d=>q(d,'link[rel=stylesheet][href="style.css"]')&&q(d,'script[src="script.js"]')},
+{m:"Criando seu site",t:"Publicando no GitHub Pages",type:"web",x:"Para colocar o site no ar de graça: 1) crie um repositório público no GitHub; 2) envie os arquivos, com o index.html na raiz; 3) abra Settings > Pages; 4) em Source escolha Deploy from a branch, selecione main e salve; 5) espere alguns minutos e abra o endereço que aparecer. Nomes de arquivo diferenciam maiúsculas de minúsculas.",e:"https://seu-usuario.github.io/nome-do-repositorio/",q:"Para praticar caminhos: mostre a imagem logo.png que está na pasta img, com alt preenchido.",h:"Use um caminho relativo: nome da pasta, barra, nome do arquivo. Sem C:\\ e sem barra no começo.",s:"",ok:d=>q(d,'img[src="img/logo.png"], img[src="./img/logo.png"]')?.alt.trim()},
+{m:"Criando seu site",t:"Projeto final",type:"web",x:"Hora de juntar tudo numa página sua. Planeje antes: para quem é, o que a pessoa precisa encontrar e em que ordem.",e:"header: nome e menu\nmain: sobre e projetos\nfooter: contato",q:"Crie uma página com header, nav com 2 links, main com 2 sections, footer e algum elemento usando flex ou grid.",h:"Monte primeiro só o HTML, confira, e depois escreva o style.",s:"",ok:d=>q(d,"header")&&all(d,"nav a").length>=2&&all(d,"main section").length>=2&&q(d,"footer")&&all(d,"body *").some(e=>/flex|grid/.test(d.defaultView.getComputedStyle(e).display))}
+];
+</script>
+<script>
+const novas=(m,type,lista)=>lista.forEach(([t,x,e,qq,h,s,ok,test])=>AULAS.push({m,type,t,x,e,q:qq,h,s,ok,test}));
+novas("HTML","web",[
+["Títulos e destaques","Os títulos vão de h1 a h6, do mais importante ao menos importante. strong indica importância e em indica ênfase.","<h3>Seção</h3>\n<p>Isso é <em>diferente</em>.</p>","Crie um h2 e um parágrafo que tenha uma palavra em strong e outra em em.","As duas tags novas ficam dentro do parágrafo.","",d=>txt(d,"h2")&&txt(d,"p strong")&&txt(d,"p em")],
+["Tabelas","table cria tabelas. tr é uma linha, th é uma célula de cabeçalho e td é uma célula comum.","<table>\n  <tr><th>Fruta</th></tr>\n  <tr><td>Uva</td></tr>\n</table>","Faça uma tabela com 2 colunas, uma linha de cabeçalho e 2 linhas de dados.","São 3 linhas, cada uma com 2 células.","",d=>all(d,"table tr").length===3&&all(d,"table th").length===2&&all(d,"table td").length===4],
+["Mais campos","textarea recebe textos longos. select mostra uma lista de escolhas, e cada escolha é um option.","<select>\n  <option>Azul</option>\n</select>","Crie um formulário com um textarea e um select com 3 opções.","Os dois ficam dentro do form.","",d=>q(d,"form textarea")&&all(d,"form select option").length===3]]);
+novas("CSS","web",[
+["Texto e alinhamento","text-align alinha o texto, font-weight muda o peso e font-family escolhe a fonte.","p {\n  font-family: serif;\n  text-align: right;\n}","Centralize o h1 e deixe o parágrafo em negrito (bold).","São duas regras, uma para cada elemento.",page("","<h1>Título</h1>\n<p>Texto</p>"),d=>css(d,"h1","textAlign")==="center"&&Number(css(d,"p","fontWeight"))>=700],
+["Id e seletores","Um id identifica um único elemento e no CSS começa com #. Um espaço entre seletores escolhe elementos que estão dentro de outros.","#topo a {\n  color: green;\n}","Deixe vermelho (red) só o link que está dentro da nav.","Combine a tag de fora e a de dentro, com um espaço.",page("",'<nav><a href="#">Menu</a></nav>\n<a href="#">Outro</a>'),d=>css(d,"nav a","color")==="rgb(255, 0, 0)"&&css(d,"body > a","color")!=="rgb(255, 0, 0)"],
+["Efeito ao passar o mouse",":hover aplica um estilo quando o mouse está em cima. transition deixa a mudança suave.","a:hover {\n  text-decoration: none;\n}","Dê ao button uma transition de 0.3s e mude o fundo dele no :hover.","A transition vai na regra normal do botão, não na do hover.",page("","<button>Passe o mouse</button>"),d=>css(d,"button","transitionDuration")==="0.3s"&&[...d.styleSheets].some(s=>[...s.cssRules].some(r=>r.selectorText==="button:hover"&&(r.style.background||r.style.backgroundColor)))],
+["Largura e centralização","max-width limita a largura. Com margin: 0 auto, um bloco com largura limitada fica no centro.","img {\n  max-width: 100%;\n}","Limite a classe conteudo a 600px e centralize o bloco.","São duas propriedades na mesma regra.",page("",'<div class="conteudo">Texto do site</div>'),d=>css(d,".conteudo","maxWidth")==="600px"&&q(d,".conteudo")&&Math.abs(q(d,".conteudo").getBoundingClientRect().left-(d.documentElement.clientWidth-q(d,".conteudo").getBoundingClientRect().right))<2&&(d.documentElement.clientWidth<=616||q(d,".conteudo").getBoundingClientRect().width<=640)],
+["Variáveis no CSS","Uma variável começa com dois hifens. Você cria em :root e usa com var().",":root {\n  --espaco: 12px;\n}\np { padding: var(--espaco); }","Crie a variável --principal com a cor green em :root e use no h1 e no p.","Use var() nas duas regras de color.",page("","<h1>Título</h1>\n<p>Texto</p>"),(d,c)=>/--principal\s*:\s*green/.test(c)&&(c.match(/var\(\s*--principal\s*\)/g)||[]).length>=2&&css(d,"h1","color")==="rgb(0, 128, 0)"&&css(d,"p","color")==="rgb(0, 128, 0)"],
+["Posicionamento","Um elemento com position: absolute se posiciona em relação ao pai que tem position: relative.",".fundo {\n  position: absolute;\n  bottom: 0;\n}","Coloque o selo no canto superior direito do cartão.","O cartão é a referência. No selo, use top e right.",page(".cartao { width: 200px; height: 100px; border: 1px solid; }",'<div class="cartao">\n  <span class="selo">Novo</span>\n</div>'),d=>css(d,".cartao","position")==="relative"&&css(d,".selo","position")==="absolute"&&css(d,".selo","top")==="0px"&&css(d,".selo","right")==="0px"]]);
+const sai=(...l)=>o=>o.join("\n")===l.join("\n");
+novas("JavaScript","js",[
+["Par ou ímpar","O operador % devolve o resto de uma divisão.","console.log(10 % 3); // 1","Mostre Par se numero for par ou Ímpar se não for.","Um número par tem resto 0 quando dividido por 2.","const numero = 7;\n",(o,c)=>sai("Ímpar")(o)&&c.includes("%")&&/\bif\b|\?/.test(c)],
+["Operadores lógicos","&& exige que as duas condições sejam verdadeiras. || exige pelo menos uma. ! inverte o valor.","if (sol || calor) {\n  console.log(\"Praia\");\n}","Se idade for pelo menos 16 e temIngresso for true, mostre Pode entrar.","Você precisa que as duas condições sejam verdadeiras.","const idade = 18;\nconst temIngresso = true;\n",(o,c)=>sai("Pode entrar")(o)&&c.includes("&&")],
+["While","while repete enquanto a condição for verdadeira. Mude a variável dentro do laço para ele terminar.","let n = 0;\nwhile (n < 3) {\n  n++;\n}","Com while, faça uma contagem regressiva de 3 até 1.","Comece em 3 e diminua a cada volta.","",(o,c)=>sai("3","2","1")(o)&&/\bwhile\b/.test(c)],
+["Tabuada","Um laço junto com um texto em crases gera várias linhas parecidas.","console.log(`${2} + ${3} = ${2 + 3}`);","Mostre a tabuada do 3, de 1 a 10, no formato 3 x 1 = 3.","O contador do for aparece no texto e na conta.","",(o,c)=>sai(...Array.from({length:10},(_,i)=>`3 x ${i+1} = ${3*(i+1)}`))(o)&&/\bfor\b|\bwhile\b/.test(c)],
+["Textos","length conta os caracteres. toUpperCase() deixa tudo em maiúsculas.",'console.log("Oi".length); // 2',"Mostre a palavra em maiúsculas e, na linha de baixo, quantas letras ela tem.","São dois console.log.",'const palavra = "programar";\n',(o,c)=>sai("PROGRAMAR","9")(o)&&c.includes("toUpperCase")],
+["Filtrar uma lista","filter cria uma nova lista só com os itens que passam em um teste.","const grandes = [1, 20].filter(n => n > 10);","Crie a lista pares com os números pares e mostre pares.join(\", \").","O teste usa o resto da divisão por 2.","const numeros = [1, 2, 3, 4, 5, 6];\n",(o,c,t)=>sai("2, 4, 6")(o)&&c.includes("filter")&&t,'pares.length === 3'],
+["Transformar uma lista","map cria uma nova lista transformando cada item.","const maiores = [1, 2].map(n => n + 10);","Crie a lista dobros com o dobro de cada número e mostre dobros.join(\", \").","A função do map devolve o novo valor.","const numeros = [2, 5, 9];\n",(o,c,t)=>sai("4, 10, 18")(o)&&c.includes("map")&&t,'dobros.length === 3'],
+["Maior número","Para achar o maior valor, guarde o maior visto até agora e compare com cada item.","let menor = lista[0];","Crie a função maior(lista), que retorna o maior número. Mostre maior(numeros).","Comece pelo primeiro item e troque quando achar um maior.","const numeros = [12, 45, 7, 30];\n",(o,c,t)=>sai("45")(o)&&t,'maior([-5,-2,-9]) === -2'],
+["Separar por tipo","typeof diz o tipo de um valor.",'console.log(typeof 10); // "number"',"Mostre só os textos da lista, um por linha.","Percorra a lista e compare o typeof de cada item com o tipo de texto.",'const itens = ["sol", 3, "mar", true];\n',(o,c)=>sai("sol","mar")(o)&&c.includes("typeof")]]);
+novas("JavaScript","dom",[
+["Mudando o estilo","classList.add coloca uma classe em um elemento e assim ativa o estilo dela.",'item.classList.add("grande");',"Use JavaScript para adicionar a classe ativo ao elemento com id caixa.","Pegue o elemento primeiro e depois use classList.",'<div id="caixa">Caixa</div>\n\n<script>\n\n<\/script>',(d,c)=>c.includes("classList")&&q(d,"#caixa")?.classList.contains("ativo")],
+["Criando elementos","createElement cria um elemento e append coloca ele na página.",'const p = document.createElement("p");\np.textContent = "Novo";\ndocument.body.append(p);',"Para cada fruta da lista, crie um li dentro da ul.","Faça um laço e crie um li novo em cada volta.",'<ul id="lista"></ul>\n\n<script>\nconst frutas = ["Uva", "Manga", "Caju"];\n\n<\/script>',(d,c)=>c.includes("createElement")&&all(d,"#lista li").map(l=>l.textContent).join()==="Uva,Manga,Caju"],
+["Lendo um campo","A propriedade value guarda o que foi digitado em um input.","const texto = campo.value;","Ao clicar no botão, mostre no parágrafo: Olá, seguido do nome digitado. Exemplo: Olá, Ana","Leia o value dentro da função do clique.",'<input id="nome">\n<button id="ok">OK</button>\n<p id="resposta"></p>\n\n<script>\n\n<\/script>',d=>{if(!q(d,"#nome")||!q(d,"#ok"))return false;q(d,"#nome").value="Léo";q(d,"#ok").click();return txt(d,"#resposta")==="Olá, Léo"}]]);
+novas("Criando seu site","web",[
+["Acessibilidade básica","Um site bom funciona para todo mundo: indique o idioma com lang, descreva imagens com alt e use textos de link que digam o destino.",'<a href="contato.html">Fale comigo</a>','Corrija o código: informe o idioma pt-BR na tag html, descreva a imagem e troque o texto "clique aqui" por um que diga o destino.',"São três correções.",'<html>\n<img src="img/praia.jpg">\n<a href="projetos.html">clique aqui</a>\n</html>',d=>d.documentElement.lang==="pt-BR"&&q(d,"img")?.alt.trim()&&txt(d,"a")&&!/clique aqui/i.test(txt(d,"a"))],
+["Menu entre páginas","Um site pode ter várias páginas. Links relativos levam de um arquivo a outro da mesma pasta.",'<a href="blog.html">Blog</a>',"Crie uma nav com links para index.html, sobre.html e contato.html.","O href é só o nome do arquivo.","",d=>["index.html","sobre.html","contato.html"].every(h=>txt(d,`nav a[href="${h}"]`))]]);
+const ORDEM=["HTML","CSS","JavaScript","Criando seu site"];
+AULAS.sort((a,b)=>ORDEM.indexOf(a.m)-ORDEM.indexOf(b.m));
+const fim=AULAS.findIndex(a=>a.t==="Projeto final");AULAS.push(...AULAS.splice(fim,1));
+</script>
+<script>
+// Editor no estilo VS Code: cores, números de linha, sugestões e fechamento automático
+const Editor=(()=>{
+const ta=document.getElementById("code"), hl=document.getElementById("hl"), gut=document.getElementById("gutter"),
+box=document.getElementById("sug"), area=document.getElementById("area");
+const lista=s=>s.split(" ");
+const TAGS=lista("a article aside body br button div em footer form h1 h2 h3 h4 h5 h6 head header hr html img input label li link main meta nav ol option p script section select span strong style table td textarea th title tr ul");
+const VOID=lista("br hr img input link meta");
+const ATTR=lista("alt class content for href id lang name placeholder rel src style type value");
+const PROPS=lista("align-items background background-color border border-radius bottom box-shadow color cursor display flex flex-direction flex-wrap font-family font-size font-weight gap grid-template-columns height justify-content left line-height margin max-width min-width padding position right text-align text-decoration top transition width");
+const VALS={display:"flex grid block inline inline-block none","justify-content":"center flex-start flex-end space-between space-around","align-items":"center flex-start flex-end stretch","flex-direction":"row column","flex-wrap":"wrap nowrap","text-align":"left center right justify","font-weight":"normal bold","font-family":"serif sans-serif monospace",position:"relative absolute fixed sticky static",cursor:"pointer default","text-decoration":"none underline",color:"black white red blue green yellow gray","background-color":"black white red blue green yellow gray",background:"black white red blue green yellow gray"};
+const JS=lista("addEventListener append classList const console createElement document else false filter for forEach function if join length let log map push querySelector querySelectorAll return textContent toUpperCase true typeof value while");
+let mode="html", itens=[], sel=0, ini=0;
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+function paint(code){
+  const re=/(<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|(?<![:\\])\/\/[^\n]*)|("[^"\n]*"|'[^'\n]*'|`[^`]*`)|(<\/?[a-zA-Z!][\w-]*|\/?>)|\b(const|let|function|return|if|else|for|while|true|false|typeof|new)\b|([a-zA-Z-]+)(?=\s*:|=["'])|\b(\d+(?:\.\d+)?(?:px|rem|em|%|s|fr)?)\b|([a-zA-Z_]\w*)(?=\()/g;
+  const cls=["c","s","t","k","a","n","f"]; let out="",last=0,m;
+  while((m=re.exec(code))){const i=m.slice(1).findIndex(Boolean);out+=esc(code.slice(last,m.index))+`<span class="${cls[i]}">${esc(m[0])}</span>`;last=re.lastIndex}
+  return out+esc(code.slice(last));
+}
+function refresh(){
+  hl.innerHTML=paint(ta.value)+"\n ";
+  gut.textContent=ta.value.split("\n").map((_,i)=>i+1).join("\n");
+  scroll();
+}
+function scroll(){hl.style.transform=`translate(${-ta.scrollLeft}px,${-ta.scrollTop}px)`;gut.style.transform=`translateY(${-ta.scrollTop}px)`}
+// em que linguagem está o cursor
+function lang(before){
+  if(mode==="js")return "js";
+  const dentro=t=>before.lastIndexOf("<"+t)>before.lastIndexOf("</"+t);
+  return dentro("style")&&/<style[^>]*>/.test(before)?"css":dentro("script")&&/<script[^>]*>/.test(before)?"js":"html";
+}
+function openTag(before){
+  const stack=[];
+  for(const m of before.matchAll(/<(\/?)([a-zA-Z][\w-]*)[^<>]*?(\/?)>/g)){
+    const t=m[2].toLowerCase();
+    if(m[1]){const i=stack.lastIndexOf(t);if(i>=0)stack.length=i}else if(!VOID.includes(t)&&!m[3])stack.push(t);
+  }
+  return stack.pop();
+}
+function find(){
+  const b=ta.value.slice(0,ta.selectionStart), l=lang(b); let m, pool=[], word="";
+  if((m=b.match(/<\/([\w-]*)$/))){const t=openTag(b.slice(0,m.index));word=m[1];if(t&&t.startsWith(word))pool=[{label:`</${t}>`,text:t+">"}]}
+  else if(l==="html"){
+    if((m=b.match(/<([a-zA-Z][\w-]*)?$/))){word=m[1]||"";pool=TAGS.filter(t=>t.startsWith(word)).map(t=>({label:`<${t}>`,tag:t}))}
+    else if((m=b.match(/<[a-zA-Z][^<>]*\s([a-z]+)$/))&&(m[0].split('"').length%2)){word=m[1];pool=ATTR.filter(a=>a.startsWith(word)).map(a=>({label:a+'=""',text:a+'=""',back:1}))}
+  }else if(l==="css"){
+    if((m=b.match(/([a-z-]+)\s*:\s*([a-z-]*)$/))&&VALS[m[1]]){word=m[2];pool=VALS[m[1]].split(" ").filter(v=>v.startsWith(word)&&v!==word).map(v=>({label:v,text:v+";"}))}
+    else if((m=b.match(/(?:[{;]\s*|\n\s+)([a-z-]+)$/))){word=m[1];pool=PROPS.filter(p=>p.startsWith(word)).map(p=>({label:p,text:p+": "}))}
+  }else if((m=b.match(/[A-Za-z]{2,}$/))){word=m[0];pool=JS.filter(w=>w.startsWith(word)&&w!==word).map(w=>({label:w,text:w}))}
+  itens=pool.slice(0,8);sel=0;ini=ta.selectionStart-word.length;draw();
+}
+function draw(){
+  box.hidden=!itens.length;box.textContent="";if(!itens.length)return;
+  itens.forEach((it,i)=>{const d=document.createElement("div");d.textContent=it.label;d.setAttribute("role","option");d.setAttribute("aria-selected",i===sel);
+    d.onpointerdown=e=>{e.preventDefault();accept(i)};box.append(d)});
+  const linhas=ta.value.slice(0,ta.selectionStart).split("\n"), cs=getComputedStyle(ta), cv=document.createElement("canvas").getContext("2d");
+  cv.font=`${cs.fontSize} ${cs.fontFamily}`;
+  const lh=parseFloat(cs.lineHeight), x=parseFloat(cs.paddingLeft)+cv.measureText(linhas.at(-1)).width-ta.scrollLeft, y=parseFloat(cs.paddingTop)+linhas.length*lh-ta.scrollTop;
+  box.style.left=Math.max(0,Math.min(x,area.clientWidth-box.offsetWidth-4))+"px";
+  box.style.top=(y+box.offsetHeight>area.clientHeight&&y-lh-box.offsetHeight>=0?y-lh-box.offsetHeight:y)+"px";
+}
+function close(){itens=[];box.hidden=true}
+function insert(text,back=0){
+  ta.focus();
+  if(!document.execCommand("insertText",false,text)){ta.setRangeText(text,ta.selectionStart,ta.selectionEnd,"end");ta.dispatchEvent(new Event("input",{bubbles:true}))}
+  if(back){const p=ta.selectionStart-back;ta.setSelectionRange(p,p)}
+}
+function accept(i){
+  const it=itens[i];close();
+  if(it.tag){ // troca "<p" pela tag completa, com o fechamento
+    ta.setSelectionRange(ini-1,ta.selectionStart);
+    const t=it.tag;
+    if(t==="img")insert('<img src="" alt="">',9);
+    else if(t==="a")insert('<a href=""></a>',6);
+    else if(t==="input")insert('<input type="">',2);
+    else if(t==="link")insert('<link rel="stylesheet" href="">',2);
+    else if(VOID.includes(t))insert(`<${t}>`);
+    else insert(`<${t}></${t}>`,t.length+3);
+  }else{
+    const fim=ta.selectionStart;
+    if(it.label.startsWith("</")&&ta.value.slice(fim).startsWith(it.label)){ // o fechamento já existe: só passa por cima
+      ta.setSelectionRange(ini-2,fim);insert("");const p=ini-2+it.label.length;ta.setSelectionRange(p,p);close();return}
+    ta.setSelectionRange(ini,fim);
+    if(it.label.startsWith("</")&&ta.value[ta.selectionEnd]===">")ta.setSelectionRange(ini,ta.selectionEnd+1);
+    insert(it.text,it.back||0);
+  }
+  close();
+}
+const PARES={"(":")","[":"]","{":"}",'"':'"',"'":"'","`":"`"};
+ta.addEventListener("keydown",e=>{
+  if(e.isComposing)return;
+  if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();close();document.getElementById("check").click();return}
+  if(e.ctrlKey&&e.key===" "){e.preventDefault();find();return}
+  if(itens.length){
+    if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();sel=(sel+(e.key==="ArrowDown"?1:itens.length-1))%itens.length;draw();return}
+    if(e.key==="Enter"||e.key==="Tab"){e.preventDefault();accept(sel);return}
+    if(e.key==="Escape"){e.preventDefault();close();return}
+  }
+  const a=ta.selectionStart,z=ta.selectionEnd,v=ta.value,b=v.slice(0,a),next=v[a]||"",l=lang(b);
+  if(e.key==="Escape"){ta.blur();return}
+  if(e.key==="Tab"&&!e.shiftKey){e.preventDefault();insert("  ");return}
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key===">"&&l==="html"&&a===z){
+    const f=b.match(/<\/([\w-]+)$/);
+    if(f&&v.slice(z).startsWith(`</${f[1]}>`)){e.preventDefault();close();ta.setSelectionRange(f.index,z);insert("");ta.setSelectionRange(f.index+f[1].length+3,f.index+f[1].length+3);return}
+    const m=(b+">").match(/<([a-zA-Z][\w-]*)(?:\s[^<>]*)?>$/);
+    if(m&&!VOID.includes(m[1].toLowerCase())&&!b.endsWith("/")){e.preventDefault();close();insert(`></${m[1]}>`,m[1].length+3);return}
+  }
+  if(a===z&&next===e.key&&")]}\"'`".includes(e.key)){e.preventDefault();ta.setSelectionRange(a+1,a+1);find();return}
+  if(PARES[e.key]&&a===z&&(!next||/[\s)\]}>;,]/.test(next))){
+    const quote="\"'`".includes(e.key);
+    if(quote&&(/[A-Za-zÀ-ú0-9]$/.test(b)||(l==="html"&&b.lastIndexOf("<")<=b.lastIndexOf(">"))))return;
+    e.preventDefault();insert(e.key+PARES[e.key],1);return;
+  }
+  if(e.key==="Backspace"&&a===z&&PARES[v[a-1]]===next&&next){ta.setSelectionRange(a-1,a+1);return}
+  if(e.key==="Enter"){
+    e.preventDefault();
+    const pad=b.split("\n").at(-1).match(/^\s*/)[0];
+    const bloco=(/[{[(]$/.test(b)&&/^[}\])]/.test(v.slice(z)))||(/<[^/<>][^<>]*>$/.test(b)&&v.slice(z).startsWith("</"));
+    if(bloco)insert("\n"+pad+"  \n"+pad,pad.length+1);
+    else insert("\n"+pad+(/[{[(]$/.test(b)?"  ":""));
+  }
+});
+ta.addEventListener("input",e=>{refresh();if(!e.inputType||e.inputType.startsWith("insertFromPaste")){close();return}find()});
+ta.addEventListener("scroll",()=>{scroll();close()});
+ta.addEventListener("click",close);
+ta.addEventListener("blur",close);
+return {set(v,m){mode=m;ta.value=v;ta.scrollTop=ta.scrollLeft=0;close();refresh()}};
+})();
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const load=()=>{try{return JSON.parse(localStorage.getItem("estudo-livre"))||{}}catch{return {}}};
+const saved=load(); saved.done??={}; saved.code??={};
+const save=()=>{try{localStorage.setItem("estudo-livre",JSON.stringify(saved))}catch{}};
+let cur=Math.min(saved.cur||0,AULAS.length-1), run=0;
+
+function menu(){
+  const nav=$("menu"); nav.textContent=""; let mod="";
+  AULAS.forEach((a,i)=>{
+    if(a.m!==mod){mod=a.m;const h=document.createElement("h3");h.textContent=mod;nav.append(h)}
+    const b=document.createElement("button");
+    b.textContent=(saved.done[a.t]?"✓ ":"")+a.t; b.setAttribute("aria-current",i===cur);
+    b.onclick=()=>open(i); nav.append(b);
+  });
+  const n=AULAS.filter(a=>saved.done[a.t]).length;
+  $("count").textContent=`${n} de ${AULAS.length} aulas concluídas.`;
+  $("bar").max=AULAS.length; $("bar").value=n;
+}
+function open(i){
+  cur=i; saved.cur=i; save(); run++;
+  const a=AULAS[i];
+  $("title").textContent=a.t; $("text").textContent=a.x; $("example").textContent=a.e;
+  $("task").textContent="Exercício: "+a.q; $("hint").textContent="Dica: "+a.h; $("hint").hidden=true;
+  Editor.set(saved.code[a.t]??a.s,a.type==="js"?"js":"html"); $("file").textContent=a.type==="js"?"script.js":"index.html"; $("msg").textContent="";
+  $("view").hidden=a.type==="js"; $("console").hidden=a.type!=="js"; $("console").textContent="";
+  $("view").srcdoc="";
+  $("prev").disabled=i===0; $("next").disabled=i===AULAS.length-1;
+  menu();
+}
+// JavaScript puro roda isolado num Worker, com limite de tempo para laços infinitos
+function runJs(code,test){
+  return new Promise(res=>{
+    const src=`const out=[];const f=v=>typeof v==="object"?JSON.stringify(v):String(v);
+console.log=(...a)=>{if(out.length<500)out.push(a.map(f).join(" "))};
+onmessage=e=>{let pass=true,error="";
+try{const t=e.data.test?"\\n;__t(()=>("+e.data.test+"));":"";let r=false;
+new Function("__t",e.data.code+t)(fn=>{const n=out.length;r=fn();out.length=n});pass=e.data.test?r:true}
+catch(x){error=x.message;pass=false}
+postMessage({out,pass,error})}`;
+    const url=URL.createObjectURL(new Blob([src],{type:"text/javascript"}));
+    const w=new Worker(url);
+    const end=r=>{clearTimeout(timer);w.terminate();URL.revokeObjectURL(url);res(r)};
+    const timer=setTimeout(()=>end({out:[],pass:false,error:"O código demorou demais. Há um laço que não termina?"}),2000);
+    w.onmessage=e=>end(e.data);
+    w.postMessage({code,test});
+  });
+}
+// HTML/CSS aparece num iframe; scripts só são liberados nas aulas de DOM
+function render(a,code){
+  return new Promise(res=>{
+    const old=$("view"), f=old.cloneNode();
+    f.setAttribute("sandbox",a.type==="dom"?"allow-same-origin allow-scripts":"allow-same-origin");
+    f.onload=()=>res(f.contentDocument);
+    f.srcdoc=code; old.replaceWith(f);
+  });
+}
+async function execute(check){
+  const a=AULAS[cur], code=$("code").value, id=++run;
+  let pass=false, error="";
+  $("msg").textContent="";
+  try{
+    if(a.type==="js"){
+      const r=await runJs(code,a.test); if(id!==run)return;
+      error=r.error; $("console").textContent=r.out.join("\n")||"(nada no console)";
+      if(check&&!error)pass=!!a.ok(r.out,code,r.pass);
+    }else{
+      const d=await render(a,code); if(id!==run)return;
+      if(check)pass=!!a.ok(d,code);
+    }
+  }catch(e){error=e.message}
+  if(error){$("msg").textContent="Erro: "+error;$("msg").className="bad";return}
+  if(!check)return;
+  $("msg").textContent=pass?"Correto! Aula concluída.":"Ainda não. Releia o exercício ou abra a dica.";
+  $("msg").className=pass?"ok":"bad";
+  if(pass){saved.done[a.t]=true;save();menu()}
+}
+$("check").onclick=()=>execute(true);
+$("run").onclick=()=>execute(false);
+$("hintBtn").onclick=()=>$("hint").hidden=!$("hint").hidden;
+$("reset").onclick=()=>{delete saved.code[AULAS[cur].t];save();open(cur)};
+$("prev").onclick=()=>open(cur-1);
+$("next").onclick=()=>open(cur+1);
+$("code").addEventListener("input",e=>{saved.code[AULAS[cur].t]=e.target.value;save()});
+open(cur);
+</script>
+</body>
+</html>

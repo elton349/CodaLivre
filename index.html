@@ -95,6 +95,13 @@ button{border-radius:8px}button:hover:not(:disabled){border-color:var(--accent)}
 .cards section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px;overflow-wrap:anywhere}
 .cards h3{margin:0}.cards code{font-size:1rem;color:var(--accent)}
 @media (max-width:760px){#tabs{grid-template-columns:1fr 1fr 1fr}#tabs button:nth-child(4),#tabs button:nth-child(5){grid-column:1/-1}}
+#bot{border:2px solid var(--accent);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+#bot h3{margin:0;font-size:1.05rem}
+#chat{display:flex;flex-direction:column;gap:8px;max-height:300px;overflow:auto}
+#chat p{white-space:pre-wrap;overflow-wrap:anywhere;padding:8px 12px;border-radius:12px;max-width:92%}
+#chat .robo{background:var(--bg);align-self:flex-start;border:1px solid var(--line)}
+#chat .eu{background:var(--accent);color:var(--on);align-self:flex-end}
+#copia{min-height:140px;white-space:pre-wrap;padding:10px;font:13px var(--mono);background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px}
 @media (prefers-reduced-motion:reduce){#tabs button{transition:none}}
 </style>
 <style>body{margin:0}[hidden]{display:none!important}</style>
@@ -115,7 +122,13 @@ button{border-radius:8px}button:hover:not(:disabled){border-color:var(--accent)}
 <div id="area"><pre id="hl" aria-hidden="true"></pre><textarea id="code" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea><div id="sug" role="listbox" hidden></div></div></div>
 <div class="status">Tab ou Enter aceita a sugestão · Esc fecha · Ctrl+Espaço mostra · Ctrl+Enter verifica</div>
 </div>
-<div class="row"><button class="main" id="check">Verificar</button><button id="run">Só executar</button><button id="hintBtn">Dica</button><button id="reset">Recomeçar</button></div>
+<div class="row"><button class="main" id="check">Verificar</button><button id="run">Só executar</button><button id="hintBtn">Dica</button><button id="ajudar" aria-expanded="false" aria-controls="bot">🤖 Preciso de ajuda</button><button id="reset">Recomeçar</button></div>
+<section id="bot" aria-label="Ajudante" hidden>
+<h3>🤖 Ajudante</h3>
+<div id="chat" role="log" aria-live="polite"></div>
+<div class="row"><button class="main" id="passo">Me mostre o 1º passo</button><button id="explica">Explica de novo</button><button id="olhar">Olhe meu código</button><button id="perguntar">Copiar pergunta para uma IA</button></div>
+<textarea id="copia" readonly aria-label="Pergunta para copiar" hidden></textarea>
+</section>
 <p id="msg" role="status"></p><p id="hint" hidden></p>
 <p><b id="outLabel">Resultado</b></p>
 <iframe id="view" title="Resultado" sandbox="allow-same-origin"></iframe>
@@ -210,7 +223,7 @@ const JS=lista("addEventListener append classList const console createElement do
 let mode="html", itens=[], sel=0, ini=0;
 const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
 function paint(code){
-  const re=/(<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|(?<![:\\])\/\/[^\n]*)|("[^"\n]*"|'[^'\n]*'|`[^`]*`)|(<\/?[a-zA-Z!][\w-]*|\/?>)|\b(const|let|function|return|if|else|for|while|true|false|typeof|new)\b|([a-zA-Z-]+)(?=\s*:|=["'])|\b(\d+(?:\.\d+)?(?:px|rem|em|%|s|fr)?)\b|([a-zA-Z_]\w*)(?=\()/g;
+  const re=/(<\!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|(?<![:\\])\/\/[^\n]*)|("[^"\n]*"|'[^'\n]*'|`[^`]*`)|(<\/?[a-zA-Z!][\w-]*|\/?>)|\b(const|let|function|return|if|else|for|while|true|false|typeof|new)\b|([a-zA-Z-]+)(?=\s*:|=["'])|\b(\d+(?:\.\d+)?(?:px|rem|em|%|s|fr)?)\b|([a-zA-Z_]\w*)(?=\()/g;
   const cls=["c","s","t","k","a","n","f"]; let out="",last=0,m;
   while((m=re.exec(code))){const i=m.slice(1).findIndex(Boolean);out+=esc(code.slice(last,m.index))+`<span class="${cls[i]}">${esc(m[0])}</span>`;last=re.lastIndex}
   return out+esc(code.slice(last));
@@ -407,7 +420,7 @@ botao.addEventListener("click", () => {
 ["Continue melhorando","Para atualizar, envie os arquivos alterados ao mesmo repositório. Um domínio próprio (como meusite.com.br) é opcional e normalmente é pago. O endereço do GitHub Pages já serve para começar. Sites com login ou banco de dados precisam de outras ferramentas além do GitHub Pages.",""]];
 </script>
 <script>
-const TAGDOC=`<!--...-->|Escreve um comentário que não aparece na página|Writes a comment that is not shown on the page|Escribe un comentario que no aparece en la página
+const TAGDOC=`<\!--...-->|Escreve um comentário que não aparece na página|Writes a comment that is not shown on the page|Escribe un comentario que no aparece en la página
 <!DOCTYPE>|Declaração do tipo de documento; não é uma tag comum|Document type declaration; not a regular tag|Declaración del tipo de documento; no es una etiqueta común
 a|Cria um link|Creates a link|Crea un enlace
 abbr|Marca uma abreviação ou sigla|Marks an abbreviation or acronym|Marca una abreviatura o sigla
@@ -622,6 +635,7 @@ function open(i){
   $("view").hidden=a.type==="js"; $("console").hidden=a.type!=="js"; $("console").textContent="";
   $("view").srcdoc="";
   $("prev").disabled=AULAS[i-1]?.m!==a.m; $("next").disabled=AULAS[i+1]?.m!==a.m;
+  window.Ajuda?.reset();
   show("");
   menu();
 }
@@ -682,6 +696,274 @@ $("code").addEventListener("input",e=>{saved.code[AULAS[cur].t]=e.target.value;s
 guide();
 tagsPage();
 const start=view; open(cur); if(start)show(start);
+</script>
+<script>
+// Passos de cada aula: guiam sem entregar o código pronto
+const PASSOS=Object.fromEntries(`# Primeiros elementos
+Comece pelo título: escreva a tag de abertura do título principal.
+Coloque um texto e feche a tag, usando a barra.
+Na linha de baixo, repita a ideia com a tag de parágrafo.
+# Links e imagens
+Faça primeiro o link. O endereço completo, com https://, vai no href.
+Escreva o texto clicável entre a abertura e o fechamento do link.
+Depois faça a imagem, preenchendo src e alt.
+# Listas
+Abra e feche a lista com marcadores.
+Dentro dela, crie um item com li.
+Repita o item até ter pelo menos três, todos com texto.
+# Estrutura semântica
+Crie os três blocos na ordem: topo, conteúdo principal e rodapé.
+Coloque o título principal dentro do topo.
+Escreva algum texto no main e no footer.
+# Formulários
+Comece pela tag form.
+Dentro dela, crie o campo com o type de e-mail e dê um id a ele.
+Crie o label com for igual a esse id.
+Adicione o botão com um texto, ainda dentro do form.
+# A página completa
+A primeira linha é a declaração DOCTYPE.
+Abra html e crie head e body, um depois do outro.
+No head, coloque o title com texto e a meta viewport.
+No body, coloque um h1.
+# Cores e fontes
+Dentro de style, escreva o seletor do título e abra as chaves.
+Adicione a propriedade da cor do texto.
+Adicione a propriedade do tamanho da fonte, com a unidade px.
+# Classes
+No HTML, adicione o atributo class somente no segundo parágrafo.
+No style, crie um seletor que começa com ponto, seguido do nome da classe.
+Use a propriedade da cor de fundo. Confira o acento no nome da classe.
+# Modelo de caixa
+Crie a regra da classe caixa dentro de style.
+Defina o espaço interno com padding.
+Defina border com espessura e estilo sólido.
+Defina o espaço externo com margin.
+# Flexbox
+Crie a regra para a classe menu, que é o elemento pai.
+Ative o Flexbox com display.
+Use justify-content para centralizar.
+Use gap para o espaço entre os itens.
+# Grid
+Crie a regra para a classe grade.
+Ative o Grid com display.
+Em grid-template-columns, defina três colunas com a mesma fração.
+Adicione o espaço entre elas com gap.
+# Site no celular
+Dentro de style, abaixo da regra que já existe, comece uma @media.
+Na condição, use a largura máxima pedida.
+Dentro das chaves da media query, abra a regra da classe colunas.
+Mude a direção do Flexbox nessa regra.
+# Console e variáveis
+Declare a variável com const ou let, usando o nome pedido.
+Dê a ela o texto, entre aspas.
+Mostre a variável com console.log.
+# Contas e textos
+Use console.log com um texto entre crases.
+Escreva a parte fixa do texto, igual ao enunciado.
+Dentro de \${ }, faça a conta usando as duas variáveis.
+# Condições
+Comece com if e escreva a comparação da nota entre parênteses.
+Dentro das chaves, mostre a primeira mensagem.
+Adicione else e mostre a outra mensagem.
+# Repetições
+Crie um for com um contador começando no primeiro número.
+Defina a condição para incluir o último número.
+Faça o contador aumentar a cada volta.
+Mostre o contador dentro das chaves.
+# Funções
+Declare a função com o nome pedido e dois parâmetros.
+Dentro dela, devolva o resultado com return.
+Fora da função, chame ela dentro de um console.log.
+# Arrays
+Crie uma variável de total começando em zero. Ela vai mudar, então pense entre let e const.
+Percorra a lista com um laço.
+Em cada volta, some o item atual ao total.
+Depois do laço, mostre o total.
+# Objetos
+Crie o objeto com o nome pedido, usando chaves.
+Adicione as duas propriedades, separadas por vírgula.
+Mostre apenas a propriedade do nome, usando ponto.
+# Mudando a página
+Escreva o código entre as tags script.
+Busque o elemento pelo id com querySelector.
+Altere a propriedade que guarda o texto dele.
+# Eventos
+Dentro do script, pegue o botão e o span.
+Crie a variável da contagem, começando em zero.
+Adicione um evento de clique ao botão.
+Dentro do evento, aumente a contagem e coloque o valor no span.
+# Organizando arquivos
+Escreva a tag link e informe que ela é uma folha de estilo.
+Coloque o nome do arquivo CSS no href.
+Escreva a tag script com o nome do arquivo JavaScript no src e feche.
+# Publicando no GitHub Pages
+Use a tag de imagem.
+No src, escreva a pasta, uma barra e o nome do arquivo.
+Descreva a imagem no alt.
+# Projeto final
+Crie header, main e footer.
+Coloque uma nav com dois links.
+Dentro do main, crie duas seções.
+Adicione um style e use display flex ou grid em algum elemento.
+# Títulos e destaques
+Crie o título de nível 2.
+Crie um parágrafo.
+Dentro dele, envolva uma palavra com strong e outra com em.
+# Tabelas
+Crie a table e três linhas dentro dela.
+Na primeira linha, coloque duas células de cabeçalho.
+Nas outras duas, coloque duas células comuns em cada.
+# Mais campos
+Crie o form.
+Dentro dele, adicione o campo de texto longo.
+Adicione o select e coloque três opções dentro dele.
+# Texto e alinhamento
+Faça uma regra para o h1 e use a propriedade de alinhamento.
+Faça outra regra para o p.
+Nela, mude o peso da fonte.
+# Id e seletores
+Escreva um seletor com a tag de fora, um espaço e a tag de dentro.
+Abra as chaves.
+Defina a cor do texto.
+# Efeito ao passar o mouse
+Crie a regra normal do button e coloque a transition com a duração.
+Crie outra regra com o seletor do botão seguido de :hover.
+Nela, mude a cor de fundo.
+# Largura e centralização
+Crie a regra da classe conteudo.
+Limite a largura com a propriedade de largura máxima.
+Use margin com um valor para cima e baixo e auto para os lados.
+# Variáveis no CSS
+Crie uma regra :root e declare a variável com dois hifens.
+Crie a regra do h1 usando var() na cor.
+Faça o mesmo no p.
+# Posicionamento
+Na regra do cartão, defina a posição como referência.
+Crie a regra do selo com posição absoluta.
+Encoste o selo no topo e na direita com valor zero.
+# Par ou ímpar
+Use o operador de resto para dividir o número por 2.
+Use if para testar se o resto é zero.
+Mostre a mensagem de cada caso, com o else no segundo.
+# Operadores lógicos
+Escreva o teste da idade mínima.
+Junte com a variável do ingresso usando o operador que exige as duas.
+Coloque isso em um if e mostre a mensagem dentro dele.
+# While
+Crie uma variável começando no maior número.
+Escreva o while com a condição para continuar.
+Dentro dele, mostre a variável e depois diminua o valor.
+# Tabuada
+Crie um laço que vá de 1 até 10.
+Dentro dele, use console.log com crases.
+Monte o texto com o contador e a conta dentro de \${ }.
+# Textos
+Use o método de maiúsculas na variável. Lembre dos parênteses.
+Mostre o resultado.
+Em outro console.log, mostre o tamanho do texto.
+# Filtrar uma lista
+Declare a lista pares a partir do filter da lista de números.
+No teste do filter, verifique se o resto por 2 é zero.
+Mostre a lista juntando os itens com join.
+# Transformar uma lista
+Declare a lista dobros a partir do map.
+Na função do map, devolva cada número multiplicado.
+Mostre a lista juntando os itens com join.
+# Maior número
+Crie a função que recebe a lista.
+Guarde o primeiro item como o maior até agora.
+Percorra a lista e troque o valor quando achar um maior.
+Devolva o resultado e, fora da função, mostre a chamada.
+# Separar por tipo
+Percorra a lista item por item.
+Em cada volta, compare o typeof do item com "string".
+Se for igual, mostre o item.
+# Mudando o estilo
+Escreva o código dentro do script.
+Busque o elemento pelo id.
+Use classList.add com o nome da classe.
+# Criando elementos
+Pegue a ul pelo id.
+Percorra a lista de frutas.
+Em cada volta, crie um li e coloque a fruta como texto.
+Adicione o li dentro da ul.
+# Lendo um campo
+Pegue o campo, o botão e o parágrafo.
+Adicione um evento de clique ao botão.
+Dentro do evento, leia o value do campo.
+Junte a saudação com o valor e coloque no parágrafo.
+# Acessibilidade básica
+Na tag html, adicione o atributo do idioma.
+Na imagem, adicione um alt que descreva o que ela mostra.
+Troque o texto do link por um que diga para onde ele leva.
+# Menu entre páginas
+Crie a tag nav.
+Dentro dela, crie o primeiro link com o nome do arquivo no href e um texto.
+Repita para as outras duas páginas.`.split(/^# /m).filter(Boolean).map(b=>{const [t,...p]=b.trim().split("\n");return [t,p]}));
+
+// Procura erros comuns no código, sem resolver o exercício
+function analisar(a,code){
+  if(!code.trim())return ["Seu editor está vazio. Peça o primeiro passo e tente escrever alguma coisa."];
+  const r=[];
+  if(a.type==="js"){
+    try{new Function(code)}catch(e){if(e.name==="SyntaxError")r.push("O JavaScript tem um erro de escrita. Confira aspas, parênteses, chaves e vírgulas. Mensagem do navegador: "+e.message)}
+    if(!code.includes("console.log"))r.push("Não achei console.log. É com ele que o resultado aparece e é conferido.");
+    if(/Console\.|console\.Log/.test(code))r.push("Escreva console.log com letras minúsculas.");
+  }else{
+    const html=code.replace(/<\!--[\s\S]*?-->/g,"").replace(/(<(script|style)[^>]*>)[\s\S]*?(<\/\2>)/gi,"$1$3");
+    const sem="br hr img input link meta source".split(" "), abertas=[];
+    for(const m of html.matchAll(/<(\/?)([a-zA-Z][\w-]*)(?:"[^"]*"|'[^']*'|[^'">])*?(\/?)>/g)){
+      const t=m[2].toLowerCase(); if(sem.includes(t)||m[3])continue;
+      if(!m[1])abertas.push(t);
+      else{const i=abertas.lastIndexOf(t);if(i<0)r.push(`Há um </${t}> sem a tag de abertura.`);else{abertas.slice(i+1).forEach(x=>r.push(`Falta fechar a tag <${x}> antes de </${t}>.`));abertas.length=i}}
+    }
+    abertas.forEach(x=>r.push(`Falta fechar a tag <${x}>.`));
+    for(const m of code.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)){
+      const css=m[1].replace(/\/\*[\s\S]*?\*\//g,"");
+      if(css.split("{").length!==css.split("}").length)r.push("No CSS, a quantidade de chaves { e } está diferente.");
+      if(/:[^;{}\n]+\n\s*[a-z-]+\s*:/.test(css))r.push("No CSS, parece faltar um ponto e vírgula no fim de uma linha.");
+    }
+    if(a.type==="dom")for(const m of code.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)){
+      if(!m[1].trim())r.push("O script está vazio. O JavaScript vai entre <script> e <\/script>.");
+      try{new Function(m[1])}catch(e){if(e.name==="SyntaxError")r.push("O JavaScript tem um erro de escrita. Mensagem do navegador: "+e.message)}
+    }
+  }
+  return r.length?r:["Não achei erros comuns de escrita. Isso não garante que o exercício está certo: compare com o enunciado e clique em Verificar."];
+}
+const pergunta=(a,code)=>`Estou aprendendo ${a.m==="Criando seu site"?"a criar sites":a.m} e travei neste exercício:
+"${a.q}"
+
+Meu código até agora:
+${code.trim()||"(ainda não escrevi nada)"}
+
+Me ajude passo a passo, em português e com palavras simples. NÃO me dê o código pronto. Explique meu erro, me dê só o próximo passo e espere eu tentar.`;
+
+const Ajuda=(()=>{
+  let passo=0;
+  const chat=$("chat"), painel=$("bot"), copia=$("copia");
+  function fala(texto,eu){const p=document.createElement("p");p.textContent=texto;p.className=eu?"eu":"robo";chat.append(p);chat.scrollTop=chat.scrollHeight}
+  function reset(){passo=0;chat.textContent="";painel.hidden=true;copia.hidden=true;$("ajudar").setAttribute("aria-expanded","false");$("passo").textContent="Me mostre o 1º passo"}
+  $("ajudar").onclick=()=>{
+    painel.hidden=!painel.hidden;$("ajudar").setAttribute("aria-expanded",!painel.hidden);
+    if(!painel.hidden&&!chat.children.length)fala("Oi! Sou o ajudante do site, um bot com respostas prontas. Vamos resolver juntos, um passo de cada vez. Escolha um botão.");
+  };
+  $("passo").onclick=()=>{
+    const lista=PASSOS[AULAS[cur].t];
+    if(passo<lista.length){
+      fala(`Passo ${passo+1} de ${lista.length}: ${lista[passo]}`);passo++;
+      $("passo").textContent=passo<lista.length?"Próximo passo":"Ver os passos de novo";
+    }else{passo=0;chat.textContent="";$("passo").click()}
+  };
+  $("explica").onclick=()=>{const a=AULAS[cur];fala("Explica de novo",true);fala(`${a.x}\n\nExemplo parecido:\n${a.e}\n\nSua tarefa: ${a.q}`)};
+  $("olhar").onclick=()=>{fala("Olhe meu código",true);fala(analisar(AULAS[cur],$("code").value).join("\n"))};
+  $("perguntar").onclick=async()=>{
+    const t=pergunta(AULAS[cur],$("code").value);copia.value=t;
+    try{await navigator.clipboard.writeText(t);copia.hidden=true;fala("Pergunta copiada! Abra a IA que você usa, como o Claude em claude.ai, e cole.")}
+    catch{copia.hidden=false;copia.select();fala("Não consegui copiar sozinho. Copie o texto da caixa abaixo e cole na IA que você usa.")}
+  };
+  return {reset};
+})();
+window.Ajuda=Ajuda;
 </script>
 </body>
 </html>
